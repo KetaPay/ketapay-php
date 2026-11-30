@@ -58,6 +58,7 @@ final class SpecCoverageTest extends TestCase
             'listEscrowDisputes' => fn(KetaPay $k) => $k->disputes->listForEscrow($id),
             'getDispute' => fn(KetaPay $k) => $k->disputes->retrieve($id),
             'concedeDispute' => fn(KetaPay $k) => $k->disputes->concede($id, $t),
+            'resolveDispute' => fn(KetaPay $k) => $k->disputes->resolve($id, ['outcome' => 'release', 'reason' => 'Delivered, tracking shows it']),
             'escalateDispute' => fn(KetaPay $k) => $k->disputes->escalate($id, $t),
             'withdrawDispute' => fn(KetaPay $k) => $k->disputes->withdraw($id, $t),
             'submitDisputeEvidence' => fn(KetaPay $k) => $k->disputes->submitEvidence($id, ['statement' => 'Photos attached here'], $t),
@@ -75,6 +76,7 @@ final class SpecCoverageTest extends TestCase
             'confirmPayoutAccount' => fn(KetaPay $k) => $k->payoutAccounts->confirm($id, '123456', $t),
             'listPayoutAccounts' => fn(KetaPay $k) => $k->payoutAccounts->list($t),
             'deletePayoutAccount' => fn(KetaPay $k) => $k->payoutAccounts->del($id, $t),
+            'createVerificationLink' => fn(KetaPay $k) => $k->verificationLinks->create(['return_url' => 'https://example.com/done', 'refresh_url' => 'https://example.com/again'], $t),
             // Webhook endpoints and events
             'createWebhookEndpoint' => fn(KetaPay $k) => $k->webhookEndpoints->create(['url' => 'https://example.com/hooks', 'enabled_events' => ['escrow.funded']]),
             'listWebhookEndpoints' => fn(KetaPay $k) => $k->webhookEndpoints->list(),
@@ -87,6 +89,7 @@ final class SpecCoverageTest extends TestCase
             'getEvent' => fn(KetaPay $k) => $k->events->retrieve($id),
             // Sandbox
             'testPayCheckoutSession' => fn(KetaPay $k) => $k->testHelpers->checkoutSessions->pay($id),
+            'testVerifyCustomer' => fn(KetaPay $k) => $k->testHelpers->customers->verify(['customerToken' => 't']),
         ];
     }
 
