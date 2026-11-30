@@ -65,6 +65,24 @@ final class RequestBodiesTest extends TestCase
         self::assertArrayNotHasKey('KetaPay-Customer-Token', $t->last()->headers);
     }
 
+    #[TestDox('[REQ-014] creates a verification link with the customer token, an idempotency key and the return URLs')]
+    public function testVerificationLink(): void
+    {
+        $t = new MockTransport(['status' => 201, 'body' => ['object' => 'verification_link']]);
+        self::client($t)->verificationLinks->create(
+            ['return_url' => 'https://example.com/done', 'refresh_url' => 'https://example.com/again'],
+            ['customerToken' => 'tok'],
+        );
+        self::assertStringContainsString('/verification_links', $t->last()->url);
+        self::assertSame('POST', $t->last()->method);
+        self::assertSame(
+            ['return_url' => 'https://example.com/done', 'refresh_url' => 'https://example.com/again'],
+            json_decode((string) $t->last()->body, true),
+        );
+        self::assertSame('tok', $t->last()->headers['KetaPay-Customer-Token']);
+        self::assertArrayHasKey('Idempotency-Key', $t->last()->headers);
+    }
+
     #[TestDox('[REQ-012] escalates a dispute with the customer token and an idempotency key, and no body')]
     public function testEscalate(): void
     {
@@ -75,6 +93,19 @@ final class RequestBodiesTest extends TestCase
         self::assertEmpty($t->last()->body);
         self::assertSame('tok', $t->last()->headers['KetaPay-Customer-Token']);
         self::assertArrayHasKey('Idempotency-Key', $t->last()->headers);
+    }
+
+    #[TestDox('[REQ-013] resolves a dispute with the ruling in the body and an idempotency key, and no customer token')]
+    public function testResolve(): void
+    {
+        $t = new MockTransport(['body' => ['object' => 'money_action']]);
+        $ruling = ['outcome' => 'split', 'refund_amount' => 3_000_000, 'reason' => 'Cracked screen, 30% back'];
+        self::client($t)->disputes->resolve('d1', $ruling);
+        self::assertStringContainsString('/disputes/d1/resolve', $t->last()->url);
+        self::assertSame('POST', $t->last()->method);
+        self::assertSame($ruling, $t->lastJson());
+        self::assertArrayHasKey('Idempotency-Key', $t->last()->headers);
+        self::assertArrayNotHasKey('KetaPay-Customer-Token', $t->last()->headers);
     }
 
     #[TestDox('[REQ-008] creates a webhook endpoint from a URL alone, leaving the events to the API default')]
