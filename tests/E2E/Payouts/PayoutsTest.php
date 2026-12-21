@@ -32,8 +32,6 @@ final class PayoutsTest extends E2ETestCase
         $k = self::ketapay();
         $m = self::first($escrow);
         $sellerOptions = ['customerToken' => self::tokenFor($seller)];
-        // A platform's seller is paid once verified; unverified, the payout would wait
-        $k->testHelpers->customers->verify($sellerOptions);
         // 0000000001 is the sandbox account whose transfers always fail
         $pending = $k->payoutAccounts->create(['bank_code' => '057', 'account_number' => '0000000001'], $sellerOptions);
         $k->payoutAccounts->confirm($pending->id, Env::SANDBOX_CODE, $sellerOptions);
@@ -48,8 +46,8 @@ final class PayoutsTest extends E2ETestCase
         self::eventually(fn() => self::assertCount(1, self::eventsFor($escrow, 'payout.failed')));
     }
 
-    #[TestDox("[E2E-045] an unverified seller's payout waits for verification, then goes out with payout.sent")]
-    public function testPayoutAwaitsVerification(): void
+    #[TestDox("[E2E-045] an unverified seller's payout is not held: it goes out with payout.sent")]
+    public function testUnverifiedSellerIsPaid(): void
     {
         self::requireServed('payout_accounts', 'milestone_payout');
         ['escrow' => $escrow, 'buyer' => $buyer, 'seller' => $seller] = self::fundedEscrow();
@@ -60,10 +58,10 @@ final class PayoutsTest extends E2ETestCase
         $k->payoutAccounts->confirm($pending->id, Env::SANDBOX_CODE, $sellerOptions);
         $k->escrows->milestones->deliver($escrow->id, $m->id, ['note' => 'Done'], $sellerOptions);
         $k->escrows->milestones->release($escrow->id, $m->id, [], ['customerToken' => self::tokenFor($buyer)]);
-        $held = $k->escrows->retrieve($escrow->id)->milestones[0]->payout;
-        self::assertSame('awaiting_verification', $held?->status);
+        // `sent` already when the payout worker ran in between
+        $released = $k->escrows->retrieve($escrow->id)->milestones[0]->payout;
+        self::assertContains($released?->status, ['processing', 'sent']);
 
-        $k->testHelpers->customers->verify($sellerOptions);
         self::eventually(
             fn() => self::assertSame('sent', $k->escrows->retrieve($escrow->id)->milestones[0]->payout?->status),
             self::PAYOUT_WORKER_WAIT_SECONDS,
@@ -72,8 +70,8 @@ final class PayoutsTest extends E2ETestCase
         self::eventually(fn() => self::assertCount(1, self::eventsFor($escrow, 'payout.sent')));
     }
 
-    #[TestDox("[E2E-046] a held payout's verification_url is the seller's /verify/ page, gone once they are verified")]
-    public function testVerificationLink(): void
+    #[TestDox('[E2E-046] a released payout has no verification_url, whether the seller is verified or not')]
+    public function testNoVerificationUrl(): void
     {
         self::requireServed('payout_accounts', 'milestone_payout');
         ['escrow' => $escrow, 'buyer' => $buyer, 'seller' => $seller] = self::fundedEscrow();
@@ -84,12 +82,9 @@ final class PayoutsTest extends E2ETestCase
         $k->payoutAccounts->confirm($pending->id, Env::SANDBOX_CODE, $sellerOptions);
         $k->escrows->milestones->deliver($escrow->id, $m->id, ['note' => 'Done'], $sellerOptions);
         $k->escrows->milestones->release($escrow->id, $m->id, [], ['customerToken' => self::tokenFor($buyer)]);
-        $held = $k->escrows->retrieve($escrow->id)->milestones[0]->payout;
-        self::assertNotNull($held);
-        self::assertSame('awaiting_verification', $held->status);
-        $link = $held->verification_url;
-        self::assertIsString($link);
-        self::assertMatchesRegularExpression('#^https?://[^/]+/verify/t_#', $link);
+        $released = $k->escrows->retrieve($escrow->id)->milestones[0]->payout;
+        self::assertNotNull($released);
+        self::assertNull($released->verification_url);
 
         $k->testHelpers->customers->verify($sellerOptions);
         self::eventually(
