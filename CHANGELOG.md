@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.0-beta.7](https://github.com/KetaPay/ketapay-php/compare/v0.1.0-beta.6...v0.1.0-beta.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* sync the spec, platform sellers' payouts are no longer held ([#44](https://github.com/KetaPay/ketapay-php/issues/44)) ([e7b478c](https://github.com/KetaPay/ketapay-php/commit/e7b478c76d76d609a84305c93cc6182aa839802d))
+
 ## [0.1.0-beta.6](https://github.com/KetaPay/ketapay-php/compare/v0.1.0-beta.5...v0.1.0-beta.6) (2026-11-30)
 
 
