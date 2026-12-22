@@ -13,7 +13,7 @@ final class Customers extends SandboxResource
 {
     /**
      * Verifies the customer whose token you send (`customerToken`), as finishing hosted
-     * verification would. Their payouts held as `awaiting_verification` go on to their payout account.
+     * verification would. Payouts don't wait for this: KetaPay no longer holds them for verification.
      *
      * @param RequestOptions $options
      */

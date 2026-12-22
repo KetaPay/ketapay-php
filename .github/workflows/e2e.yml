@@ -102,7 +102,7 @@ jobs:
       - name: E2E tests
         if: steps.configured.outputs.yes == 'true'
         env:
-          KETAPAY_E2E_RUN_ID: e2e-php-gh-${{ github.run_id }} # stamped on all test data, for cleanup
+          KETAPAY_E2E_RUN_ID: e2e-php-gh-${{ github.run_id }}-${{ github.run_attempt }} # stamped on all test data, for cleanup
         run: composer test:e2e -- --log-junit reports/e2e.xml --testdox-text reports/e2e-testdox.txt
       - name: Test report
         if: always() && steps.configured.outputs.yes == 'true'

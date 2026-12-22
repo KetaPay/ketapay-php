@@ -15,8 +15,8 @@ namespace KetaPay\Models;
  * @property-read string $escrow_id
  * @property-read string $milestone_id
  * @property-read int $amount
- * @property-read string $destination Where the money went. Always `ketapay_balance` during the beta; `card` and `bank_account` once refunds back the way the money came go live (and `ketapay_balance` after one of those fails).
- * @property-read string $status `processing`: started. `sent`: accepted by the card network or bank. `failed`: could not go back the way it came; a new refund with `destination` `ketapay_balance` follows straight away.
+ * @property-read string $destination Where the money goes. `bank_account`: back to the bank account the buyer paid from, or one they chose on KetaPay's refund page. `card`: back to the card, once card payments open. `ketapay_balance`: a refund made before refunds went back to the bank.
+ * @property-read string $status `processing`: on its way to the buyer's bank. `sent`: the bank has it. `failed`: it couldn't go back on its own; the money is safe with KetaPay and the buyer has been emailed to choose an account, after which it is `processing` again.
  * @property-read string|null $last4 Last 4 digits of the card or bank account
  * @property-read string|null $sent_at
  * @property-read string|null $failure_reason

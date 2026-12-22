@@ -1,5 +1,5 @@
 <!-- GENERATED: do not edit. Copied from documentation/openapi/public by `composer sync-spec`. -->
-<!-- sha256: 54435ff861edb33775f2877fc3afc6a80a9a7ee5e49d23d75d5b6cf543ce2327 -->
+<!-- sha256: a13074dba730319e7a97d089f523da7db244a48a41e0906be646747120c57771 -->
 
 # KetaPay SDK test catalogue
 
@@ -146,7 +146,7 @@ Every scenario below must be tested in **every** official KetaPay SDK. This file
 | E2E-010 | e2e | retired: no simulate helper (KetaPay rulings are tested with a `dispute.resolved` test event) |
 | E2E-011 | e2e | retired: no simulate helper (chargebacks are tested with `chargeback.*` test events) |
 | E2E-012 | e2e | A payout to test account `0000000001` (verified seller) records `payout.failed` and the money stays in the seller's balance |
-| E2E-013 | e2e | retired: no simulate helper (refunds go to the buyer's KetaPay balance; `refund.failed` is tested with a test event) |
+| E2E-013 | e2e | retired: no simulate helper (a refund's transfer back settles on the bank's side; `refund.failed` is tested with a test event) |
 | E2E-014 | e2e | A payout account is added and confirmed with its code (sandbox code `123456`) |
 | E2E-015 | e2e | Same idempotency key and body returns the same object; same key with a different body returns `idempotency_key_reused` |
 | E2E-016 | e2e | Responses carry `KetaPay-Request-Id` and `X-RateLimit-*` headers |
@@ -178,6 +178,6 @@ Every scenario below must be tested in **every** official KetaPay SDK. This file
 | E2E-042 | e2e | An event from the events list reads back by id |
 | E2E-043 | e2e | A platform splits a dispute its buyer raised: a `ruling_split` money action, the dispute `resolved` with `outcome` `partially_refunded`, `resolved_by` `platform` and `refunded_amount` as asked |
 | E2E-044 | e2e | A platform can't refund its customers' deal while no dispute is raised (`dispute_required`), and a split giving the buyer everything is refused (`refund_amount`) with no money moved |
-| E2E-045 | e2e | An unverified seller's payout is `awaiting_verification`; verifying them (test helper) sends it on and records `payout.sent` |
-| E2E-046 | e2e | While a payout is `awaiting_verification` its `verification_url` is the seller's `/verify/` page; once the seller is verified it is null |
+| E2E-045 | e2e | An unverified seller's payout is never `awaiting_verification`: once released it is `processing` (account confirmed) and records `payout.sent` |
+| E2E-046 | e2e | A released payout's `verification_url` is null whether the seller is verified or not |
 | E2E-047 | e2e | A verification link created for a seller (customer token) is a `/verify/` page carrying the `return_url` and `refresh_url` given, expiring about 24 hours later |
